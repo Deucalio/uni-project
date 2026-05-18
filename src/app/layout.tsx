@@ -2,11 +2,11 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'MoodSync - AI Mood-Based Wellness App',
+  title: 'VibeCheck AI – AI Mood-Based Wellness App',
   description:
     'Real-time facial emotion detection that dynamically adapts your wellness environment. Detect your mood, get personalized quotes, ambient music, breathing exercises and more.',
   keywords: ['mood detection', 'emotion AI', 'wellness app', 'facial recognition', 'mental health'],
-  authors: [{ name: 'MoodSync' }],
+  authors: [{ name: 'VibeCheck AI' }],
 };
 
 export const viewport: Viewport = {

@@ -12,7 +12,7 @@ const MainApp = dynamic(() => import('@/components/MainApp'), {
     <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #FFF7B8, #FF8E72, #5CD7FF)' }}>
       <div className="text-center">
         <div className="w-12 h-12 rounded-full border-2 border-orange-500 border-t-transparent animate-spin mx-auto mb-4" />
-        <p className="text-orange-950 text-sm font-bold">Loading MoodSync...</p>
+        <p className="text-orange-950 text-sm font-bold">Loading VibeCheck AI...</p>
       </div>
     </div>
   ),

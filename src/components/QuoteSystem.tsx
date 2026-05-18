@@ -44,7 +44,7 @@ export default function QuoteSystem({ emotion, moodConfig }: QuoteSystemProps) {
   const handleShare = async () => {
     if (navigator.share) {
       try {
-        await navigator.share({ title: 'MoodSync Quote', text: quote });
+        await navigator.share({ title: 'VibeCheck AI Quote', text: quote });
       } catch {}
     } else {
       handleCopy();

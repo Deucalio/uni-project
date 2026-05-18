@@ -37,7 +37,7 @@ export default function EmergencyCalm({ onActivate, moodConfig }: EmergencyCalmP
             exit={{ opacity: 0, scale: 0 }}
             transition={{ type: 'spring', delay: 1 }}
             onClick={handleClick}
-            className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-[8px] font-black text-white shadow-2xl"
+            className="fixed bottom-6 left-6 z-50 flex items-center gap-2 px-4 py-3 rounded-[8px] font-black text-white shadow-2xl"
             style={{
               background: 'linear-gradient(135deg, #DC2626, #F97316)',
               boxShadow: '0 0 30px rgba(220, 38, 38, 0.4), 0 8px 32px rgba(0,0,0,0.35)',

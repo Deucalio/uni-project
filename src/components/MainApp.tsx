@@ -26,6 +26,7 @@ export default function MainApp({ onBack }: MainAppProps) {
   const [emergencyMode, setEmergencyMode] = useState(false);
   const [demoOverride, setDemoOverride] = useState<Emotion | null>(null);
   const [demoSecondsLeft, setDemoSecondsLeft] = useState(0);
+  const [detectionFlashKey, setDetectionFlashKey] = useState(0);
   const { addMoodEntry } = useMoodHistory();
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -36,7 +37,10 @@ export default function MainApp({ onBack }: MainAppProps) {
 
   const handleEmotionChange = useCallback((newEmotion: Emotion) => {
     setEmotion(prev => {
-      if (prev !== newEmotion) setPrevEmotion(prev);
+      if (prev !== newEmotion) {
+        setPrevEmotion(prev);
+        setDetectionFlashKey(k => k + 1);
+      }
       return newEmotion;
     });
   }, []);
@@ -166,8 +170,8 @@ export default function MainApp({ onBack }: MainAppProps) {
             </button>
             <div className="h-5 w-px" style={{ background: moodConfig.borderColor }} />
             <span className="mood-display text-lg font-black">
-              <span className="mood-gradient-text">Mood</span>
-              <span className="mood-title">Sync</span>
+              <span className="mood-gradient-text">VibeCheck</span>
+              <span className="mood-title"> AI</span>
             </span>
           </div>
 
@@ -302,7 +306,8 @@ export default function MainApp({ onBack }: MainAppProps) {
         onClear={clearDemo}
         activeOverride={demoOverride}
         overrideSecondsLeft={demoSecondsLeft}
-        moodConfig={moodConfig}
+        detectedEmotion={emotion}
+        detectionFlashKey={detectionFlashKey}
       />
     </div>
   );

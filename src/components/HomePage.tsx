@@ -89,8 +89,8 @@ export default function HomePage({ onStart }: HomePageProps) {
             transition={{ duration: 0.8, type: 'spring' }}
             className="mood-display text-6xl font-black md:text-8xl"
           >
-            <span className="mood-gradient-text">Mood</span>
-            <span className="mood-title">Sync</span>
+            <span className="mood-gradient-text">VibeCheck</span>
+            <span className="mood-title"> AI</span>
           </motion.h1>
 
           <motion.p

@@ -4,7 +4,7 @@ import { useState, useCallback, useEffect } from 'react';
 import { Emotion, MoodHistoryEntry, WeeklySummaryEntry } from '@/types';
 import { getMoodConfig } from '@/lib/moodConfig';
 
-const STORAGE_KEY = 'moodsync_mood_history';
+const STORAGE_KEY = 'vibecheck_mood_history';
 const MAX_ENTRIES = 200;
 
 const formatDate = (d: Date) => d.toISOString().split('T')[0];

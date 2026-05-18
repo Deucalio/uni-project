@@ -1,4 +1,4 @@
-# MoodSync – AI Mood-Based Wellness App
+# VibeCheck AI – AI Mood-Based Wellness App
 
 > Real-time facial emotion detection that dynamically adapts your entire UI environment.
 
