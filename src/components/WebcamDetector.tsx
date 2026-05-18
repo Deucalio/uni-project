@@ -1,0 +1,247 @@
+'use client';
+
+import { useRef, useEffect, useState, useCallback } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Camera, CameraOff, Loader2, AlertTriangle, ScanFace } from 'lucide-react';
+import { Emotion, EmotionScore, MoodConfig } from '@/types';
+import { useEmotionDetection } from '@/hooks/useEmotionDetection';
+
+interface WebcamDetectorProps {
+  onEmotionChange: (emotion: Emotion) => void;
+  moodConfig: MoodConfig;
+}
+
+const emotionBarColors: Record<Emotion, string> = {
+  happy: '#F59E0B',
+  sad: '#3B82F6',
+  angry: '#EF4444',
+  neutral: '#6B7280',
+  surprised: '#8B5CF6',
+  fearful: '#6366F1',
+};
+
+export default function WebcamDetector({ onEmotionChange, moodConfig }: WebcamDetectorProps) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const [hasPermission, setHasPermission] = useState<boolean | null>(null);
+  const [streamError, setStreamError] = useState<string | null>(null);
+  const [cameraOn, setCameraOn] = useState(false);
+
+  const {
+    isLoaded, isLoading, loadProgress, loadError,
+    detectedEmotion, emotionScores, faceDetected,
+    loadModels, startDetection, stopDetection,
+  } = useEmotionDetection();
+
+  // Propagate emotion changes
+  useEffect(() => {
+    onEmotionChange(detectedEmotion);
+  }, [detectedEmotion, onEmotionChange]);
+
+  const startCamera = useCallback(async () => {
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { width: { ideal: 640 }, height: { ideal: 480 }, facingMode: 'user' },
+      });
+      setHasPermission(true);
+      setStreamError(null);
+      streamRef.current = stream;
+
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        videoRef.current.onloadedmetadata = () => {
+          videoRef.current?.play();
+          setCameraOn(true);
+          if (isLoaded && videoRef.current && canvasRef.current) {
+            startDetection(videoRef.current, canvasRef.current);
+          }
+        };
+      }
+    } catch (err: any) {
+      setHasPermission(false);
+      setStreamError(
+        err.name === 'NotAllowedError'
+          ? 'Camera permission denied. Please allow camera access in your browser.'
+          : 'Could not access camera. Please check your device.'
+      );
+    }
+  }, [isLoaded, startDetection]);
+
+  // Auto-start detection when models loaded & camera is on
+  useEffect(() => {
+    if (isLoaded && cameraOn && videoRef.current && canvasRef.current) {
+      startDetection(videoRef.current, canvasRef.current);
+    }
+  }, [isLoaded, cameraOn, startDetection]);
+
+  const stopCamera = useCallback(() => {
+    stopDetection();
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach(t => t.stop());
+      streamRef.current = null;
+    }
+    setCameraOn(false);
+  }, [stopDetection]);
+
+  // Load models on mount
+  useEffect(() => { loadModels(); }, [loadModels]);
+
+  useEffect(() => () => { stopCamera(); }, []);
+
+  return (
+    <div className="flex flex-col gap-4 h-full">
+      {/* Camera feed card */}
+      <div
+        className="relative rounded-2xl overflow-hidden border"
+        style={{ borderColor: moodConfig.borderColor, background: moodConfig.glassColor, backdropFilter: 'blur(12px)' }}
+      >
+        <div className="aspect-video relative bg-black/50">
+          <video
+            ref={videoRef}
+            className="w-full h-full object-cover"
+            autoPlay
+            muted
+            playsInline
+            style={{ display: cameraOn ? 'block' : 'none' }}
+          />
+          <canvas
+            ref={canvasRef}
+            className="absolute inset-0 w-full h-full"
+            style={{ display: cameraOn ? 'block' : 'none' }}
+          />
+
+          {/* Overlay when camera is off */}
+          <AnimatePresence>
+            {!cameraOn && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                className="absolute inset-0 flex flex-col items-center justify-center gap-4 text-center p-6"
+              >
+                {streamError || loadError ? (
+                  <>
+                    <AlertTriangle className="text-red-400" size={40} />
+                    <p className="text-red-300 text-sm max-w-xs">{streamError || loadError}</p>
+                  </>
+                ) : isLoading ? (
+                  <>
+                    <Loader2 className="text-violet-400 animate-spin" size={40} />
+                    <div className="w-48">
+                      <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                        <motion.div
+                          className="h-full bg-violet-400 rounded-full"
+                          animate={{ width: `${loadProgress}%` }}
+                        />
+                      </div>
+                      <p className="text-slate-400 text-xs mt-2">Loading AI models... {loadProgress}%</p>
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <ScanFace className="text-slate-500" size={48} />
+                    <p className="text-slate-500 text-sm">Camera is off</p>
+                  </>
+                )}
+              </motion.div>
+            )}
+          </AnimatePresence>
+
+          {/* Face detected indicator */}
+          {cameraOn && (
+            <div className="absolute top-3 right-3 flex items-center gap-1.5">
+              <motion.div
+                animate={{ scale: faceDetected ? [1, 1.3, 1] : 1 }}
+                transition={{ duration: 1, repeat: faceDetected ? Infinity : 0 }}
+                className={`w-2.5 h-2.5 rounded-full ${faceDetected ? 'bg-emerald-400' : 'bg-red-400'}`}
+              />
+              <span className="text-xs text-white/70">{faceDetected ? 'Face detected' : 'No face'}</span>
+            </div>
+          )}
+
+          {/* Detected emotion badge */}
+          <AnimatePresence mode="wait">
+            {cameraOn && faceDetected && (
+              <motion.div
+                key={detectedEmotion}
+                initial={{ opacity: 0, scale: 0.8, y: 10 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                className="absolute bottom-3 left-3 px-3 py-1.5 rounded-xl backdrop-blur-md bg-black/50 border border-white/20"
+              >
+                <span className="text-sm font-semibold text-white flex items-center gap-2">
+                  <span className="text-lg">{moodConfig.emoji}</span>
+                  {moodConfig.label}
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+
+        {/* Camera controls */}
+        <div className="p-3 flex gap-2">
+          {!cameraOn ? (
+            <button
+              onClick={startCamera}
+              disabled={isLoading}
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{ background: `linear-gradient(135deg, ${moodConfig.primaryColor}, ${moodConfig.accentColor})` }}
+            >
+              <Camera size={16} />
+              {isLoading ? 'Loading Models...' : 'Start Camera'}
+            </button>
+          ) : (
+            <button
+              onClick={stopCamera}
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm text-white bg-red-500/20 border border-red-500/40 hover:bg-red-500/30 transition-all"
+            >
+              <CameraOff size={16} />
+              Stop Camera
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Emotion confidence bars */}
+      <div
+        className="rounded-2xl p-4 border"
+        style={{ borderColor: moodConfig.borderColor, background: moodConfig.glassColor, backdropFilter: 'blur(12px)' }}
+      >
+        <h3 className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-3">
+          Emotion Analysis
+        </h3>
+        <div className="flex flex-col gap-2">
+          {emotionScores.length > 0 ? (
+            emotionScores.slice(0, 6).map(({ emotion, confidence }) => (
+              <div key={emotion} className="flex items-center gap-2">
+                <span className="w-20 text-xs text-white/70 capitalize">{emotion}</span>
+                <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                  <motion.div
+                    className="h-full rounded-full"
+                    initial={{ width: 0 }}
+                    animate={{ width: `${confidence * 100}%` }}
+                    transition={{ duration: 0.5, ease: 'easeOut' }}
+                    style={{ backgroundColor: emotionBarColors[emotion] || '#8B5CF6' }}
+                  />
+                </div>
+                <span className="w-10 text-xs text-white/50 text-right">
+                  {Math.round(confidence * 100)}%
+                </span>
+              </div>
+            ))
+          ) : (
+            Array.from({ length: 5 }).map((_, i) => (
+              <div key={i} className="flex items-center gap-2 animate-pulse">
+                <div className="w-20 h-2.5 bg-white/10 rounded" />
+                <div className="flex-1 h-2 bg-white/10 rounded-full" />
+                <div className="w-10 h-2.5 bg-white/10 rounded" />
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

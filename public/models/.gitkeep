@@ -1,0 +1,6 @@
+# Run setup-models.ps1 to download face-api.js model files into this directory.
+# Required files:
+#   tiny_face_detector_model-weights_manifest.json
+#   tiny_face_detector_model-shard1
+#   face_expression_recognition_model-weights_manifest.json
+#   face_expression_recognition_model-shard1
