@@ -3,7 +3,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Activity, Sparkles } from 'lucide-react';
+import { ArrowLeft, Activity, Sparkles, Zap } from 'lucide-react';
 import { Emotion } from '@/types';
 import { getMoodConfig } from '@/lib/moodConfig';
 import { useMoodHistory } from '@/hooks/useMoodHistory';
@@ -14,6 +14,7 @@ import BreathingExercise from './BreathingExercise';
 import JokeSection from './JokeSection';
 import MoodDashboard from './MoodDashboard';
 import EmergencyCalm from './EmergencyCalm';
+import DemoPanel from './DemoPanel';
 
 interface MainAppProps {
   onBack: () => void;
@@ -23,11 +24,15 @@ export default function MainApp({ onBack }: MainAppProps) {
   const [emotion, setEmotion] = useState<Emotion>('neutral');
   const [prevEmotion, setPrevEmotion] = useState<Emotion>('neutral');
   const [emergencyMode, setEmergencyMode] = useState(false);
+  const [demoOverride, setDemoOverride] = useState<Emotion | null>(null);
+  const [demoSecondsLeft, setDemoSecondsLeft] = useState(0);
   const { addMoodEntry } = useMoodHistory();
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastRecordedRef = useRef<Emotion | null>(null);
   const recordInterval = useRef<ReturnType<typeof setInterval> | null>(null);
+  const demoTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const demoClearRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const handleEmotionChange = useCallback((newEmotion: Emotion) => {
     setEmotion(prev => {
@@ -35,6 +40,42 @@ export default function MainApp({ onBack }: MainAppProps) {
       return newEmotion;
     });
   }, []);
+
+  const clearDemo = useCallback(() => {
+    if (demoTimerRef.current) clearInterval(demoTimerRef.current);
+    if (demoClearRef.current) clearTimeout(demoClearRef.current);
+    setDemoOverride(null);
+    setDemoSecondsLeft(0);
+  }, []);
+
+  const triggerDemo = useCallback((emotion: Emotion, durationMs = 8000) => {
+    clearDemo();
+    setDemoOverride(emotion);
+    const secs = Math.round(durationMs / 1000);
+    setDemoSecondsLeft(secs);
+    demoTimerRef.current = setInterval(() => {
+      setDemoSecondsLeft(prev => {
+        if (prev <= 1) { clearDemo(); return 0; }
+        return prev - 1;
+      });
+    }, 1000);
+    demoClearRef.current = setTimeout(clearDemo, durationMs);
+  }, [clearDemo]);
+
+  // Keyboard shortcuts for demo mode
+  useEffect(() => {
+    const KEYS: Record<string, Emotion> = {
+      v: 'happy', s: 'sad', a: 'angry', n: 'neutral', z: 'surprised', f: 'fearful',
+    };
+    const handler = (e: KeyboardEvent) => {
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+      if (e.key === 'Escape') { clearDemo(); return; }
+      const mapped = KEYS[e.key.toLowerCase()];
+      if (mapped) triggerDemo(mapped);
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [triggerDemo, clearDemo]);
 
   // Record mood to history every 10 seconds (not every detection)
   useEffect(() => {
@@ -52,8 +93,9 @@ export default function MainApp({ onBack }: MainAppProps) {
     handleEmotionChange('neutral');
   }, [handleEmotionChange]);
 
-  const moodConfig = getMoodConfig(emergencyMode ? 'neutral' : emotion);
-  const activeEmotion = emergencyMode ? 'neutral' : emotion;
+  // Priority: emergency > demo override > detected
+  const activeEmotion: Emotion = emergencyMode ? 'neutral' : (demoOverride ?? emotion);
+  const moodConfig = getMoodConfig(activeEmotion);
   const themeStyle = {
     '--mood-primary': moodConfig.primaryColor,
     '--mood-secondary': moodConfig.secondaryColor,
@@ -147,10 +189,17 @@ export default function MainApp({ onBack }: MainAppProps) {
               />
               <span className="text-lg">{moodConfig.emoji}</span>
               <span className="mood-title font-bold text-sm">{moodConfig.label}</span>
-              <div className="mood-subtle flex items-center gap-1">
-                <Activity size={11} />
-                <span className="text-xs">Live</span>
-              </div>
+              {demoOverride ? (
+                <div className="flex items-center gap-1 text-yellow-400">
+                  <Zap size={11} />
+                  <span className="text-xs font-bold">Demo {demoSecondsLeft}s</span>
+                </div>
+              ) : (
+                <div className="mood-subtle flex items-center gap-1">
+                  <Activity size={11} />
+                  <span className="text-xs">Live</span>
+                </div>
+              )}
             </motion.div>
           </AnimatePresence>
         </div>
@@ -246,6 +295,15 @@ export default function MainApp({ onBack }: MainAppProps) {
 
       {/* Emergency Calm button */}
       <EmergencyCalm onActivate={handleEmergencyActivate} moodConfig={moodConfig} />
+
+      {/* Demo Mode panel */}
+      <DemoPanel
+        onOverride={triggerDemo}
+        onClear={clearDemo}
+        activeOverride={demoOverride}
+        overrideSecondsLeft={demoSecondsLeft}
+        moodConfig={moodConfig}
+      />
     </div>
   );
 }

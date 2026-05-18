@@ -3,7 +3,11 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { Emotion, EmotionScore } from '@/types';
 
-const DETECTION_INTERVAL = 1500;
+const DETECTION_INTERVAL = 1200;
+// Rolling window: last N raw emotion labels used for temporal majority vote
+const EMOTION_BUFFER_SIZE = 5;
+// Non-neutral emotions are multiplied by this before the sort so they beat neutral more easily
+const NON_NEUTRAL_BOOST = 1.8;
 
 type FaceApiModule = typeof import('face-api.js');
 
@@ -21,6 +25,8 @@ export const useEmotionDetection = () => {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  // Circular buffer of recent raw top-emotions for temporal smoothing
+  const emotionBuffer = useRef<Emotion[]>([]);
 
   const loadModels = useCallback(async () => {
     if (isLoaded || isLoading) return;
@@ -59,7 +65,12 @@ export const useEmotionDetection = () => {
 
     try {
       const detection = await faceapi
-        .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions({ scoreThreshold: 0.4 }))
+        .detectSingleFace(
+          video,
+          // inputSize 224: smaller input tolerates low-res/noisy cameras better.
+          // scoreThreshold 0.2: accept faces the model is less certain about.
+          new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.2 })
+        )
         .withFaceExpressions();
 
       if (!detection) {
@@ -69,13 +80,37 @@ export const useEmotionDetection = () => {
       setFaceDetected(true);
 
       const expressions = detection.expressions as unknown as Record<string, number>;
+
+      // Boost non-neutral emotions so they beat neutral even at lower raw confidence.
+      // This compensates for poor lighting / low-quality webcams that compress everything
+      // toward "neutral" in the probability distribution.
       const scored: EmotionScore[] = Object.entries(expressions)
         .filter(([k]) => k !== 'disgusted')
-        .map(([emotion, confidence]) => ({ emotion: emotion as Emotion, confidence }))
-        .sort((a, b) => b.confidence - a.confidence);
+        .map(([emotion, confidence]) => ({
+          emotion: emotion as Emotion,
+          // Apply boost only for display sorting; keep raw value for the bars
+          confidence,
+          boosted: emotion === 'neutral' ? confidence : confidence * NON_NEUTRAL_BOOST,
+        }))
+        .sort((a, b) => (b as any).boosted - (a as any).boosted)
+        .map(({ emotion, confidence }) => ({ emotion, confidence }));
 
       setEmotionScores(scored);
-      if (scored.length > 0) setDetectedEmotion(scored[0].emotion);
+
+      // Temporal smoothing: push the frame-level winner into a rolling buffer,
+      // then report the majority emotion across the last EMOTION_BUFFER_SIZE frames.
+      if (scored.length > 0) {
+        const buf = emotionBuffer.current;
+        buf.push(scored[0].emotion);
+        if (buf.length > EMOTION_BUFFER_SIZE) buf.shift();
+
+        const counts: Partial<Record<Emotion, number>> = {};
+        for (const e of buf) counts[e] = (counts[e] ?? 0) + 1;
+        const majority = (Object.entries(counts) as [Emotion, number][])
+          .sort((a, b) => b[1] - a[1])[0][0];
+
+        setDetectedEmotion(majority);
+      }
 
       // Draw face box overlay
       const dims = { width: video.videoWidth, height: video.videoHeight };
@@ -84,14 +119,14 @@ export const useEmotionDetection = () => {
       const ctx = canvas.getContext('2d');
       if (ctx) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        const drawOptions = new faceapi.draw.DrawBox(resized.detection.box, {
-          label: scored[0] ? `${scored[0].emotion} ${Math.round(scored[0].confidence * 100)}%` : '',
+        const topEmotion = scored[0];
+        new faceapi.draw.DrawBox(resized.detection.box, {
+          label: topEmotion ? `${topEmotion.emotion} ${Math.round(topEmotion.confidence * 100)}%` : '',
           boxColor: '#8B5CF6',
           lineWidth: 2,
-        });
-        drawOptions.draw(canvas);
+        }).draw(canvas);
       }
-    } catch (err) {
+    } catch {
       // Silent fail — detection will retry on next interval
     }
   }, []);
