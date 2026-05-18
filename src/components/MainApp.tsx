@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useCallback, useEffect, useRef } from 'react';
+import type { CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowLeft, Activity } from 'lucide-react';
+import { ArrowLeft, Activity, Sparkles } from 'lucide-react';
 import { Emotion } from '@/types';
 import { getMoodConfig } from '@/lib/moodConfig';
 import { useMoodHistory } from '@/hooks/useMoodHistory';
@@ -53,31 +54,54 @@ export default function MainApp({ onBack }: MainAppProps) {
 
   const moodConfig = getMoodConfig(emergencyMode ? 'neutral' : emotion);
   const activeEmotion = emergencyMode ? 'neutral' : emotion;
+  const themeStyle = {
+    '--mood-primary': moodConfig.primaryColor,
+    '--mood-secondary': moodConfig.secondaryColor,
+    '--mood-accent': moodConfig.accentColor,
+    '--mood-card': moodConfig.cardColor,
+    '--mood-card-strong': moodConfig.cardStrongColor,
+    '--mood-inset': moodConfig.insetColor,
+    '--mood-border': moodConfig.borderColor,
+    '--mood-text': moodConfig.textColor,
+    '--mood-muted': moodConfig.mutedTextColor,
+    '--mood-subtle': moodConfig.subtleTextColor,
+    '--mood-accent-text': moodConfig.textAccent,
+    '--mood-button-text': moodConfig.buttonTextColor,
+    '--mood-nav': moodConfig.navColor,
+    '--mood-shadow': moodConfig.shadowColor,
+    '--mood-pattern': moodConfig.patternColor,
+  } as CSSProperties;
 
   return (
-    <div className="min-h-screen relative overflow-x-hidden" style={{ fontFamily: 'Inter, sans-serif' }}>
+    <div className="mood-app min-h-screen relative overflow-x-hidden" style={themeStyle}>
       {/* Dynamic animated background */}
       <motion.div
-        className="fixed inset-0 -z-10"
+        className="fixed inset-0 -z-30"
         animate={{ background: moodConfig.gradient }}
         transition={{ duration: 1.5, ease: 'easeInOut' }}
       />
+      <div className="mood-pattern-layer fixed inset-0 -z-20 pointer-events-none" />
+      <div className="mood-noise-layer fixed inset-0 -z-20 pointer-events-none" />
 
-      {/* Background particles */}
+      {/* Mood confetti */}
       <div className="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-        {Array.from({ length: 15 }).map((_, i) => (
+        {Array.from({ length: 22 }).map((_, i) => (
           <motion.div
             key={i}
-            className="absolute w-1.5 h-1.5 rounded-full opacity-30"
+            className="absolute opacity-40"
             style={{
-              background: moodConfig.particleColor,
+              width: i % 4 === 0 ? 10 : 5,
+              height: i % 4 === 0 ? 3 : 5,
+              borderRadius: i % 4 === 0 ? 2 : 999,
+              background: i % 3 === 0 ? moodConfig.accentColor : i % 3 === 1 ? moodConfig.primaryColor : moodConfig.particleColor,
               left: `${(i * 6.67) % 100}%`,
               top: `${(i * 7.13) % 100}%`,
             }}
             animate={{
-              y: [0, -25, 0],
-              x: [0, (i % 3 - 1) * 10, 0],
-              opacity: [0.2, 0.5, 0.2],
+              y: [0, -28, 0],
+              x: [0, (i % 3 - 1) * 14, 0],
+              rotate: [0, i % 2 === 0 ? 18 : -18, 0],
+              opacity: [0.16, 0.48, 0.16],
             }}
             transition={{ duration: 4 + (i % 3), repeat: Infinity, delay: i * 0.4, ease: 'easeInOut' }}
           />
@@ -87,21 +111,21 @@ export default function MainApp({ onBack }: MainAppProps) {
       {/* Top navigation bar */}
       <div
         className="sticky top-0 z-40 border-b"
-        style={{ background: 'rgba(0,0,0,0.6)', backdropFilter: 'blur(20px)', borderColor: moodConfig.borderColor }}
+        style={{ background: moodConfig.navColor, backdropFilter: 'blur(22px) saturate(1.2)', borderColor: moodConfig.borderColor }}
       >
         <div className="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <button
               onClick={onBack}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-sm text-white/60 hover:text-white hover:bg-white/10 transition-all border border-white/10"
+              className="mood-soft-button flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] text-sm font-bold"
             >
               <ArrowLeft size={14} />
               Back
             </button>
-            <div className="h-5 w-px bg-white/10" />
-            <span className="font-black text-lg tracking-tighter">
-              <span style={{ color: moodConfig.textAccent }}>Mood</span>
-              <span className="text-white">Sync</span>
+            <div className="h-5 w-px" style={{ background: moodConfig.borderColor }} />
+            <span className="mood-display text-lg font-black">
+              <span className="mood-gradient-text">Mood</span>
+              <span className="mood-title">Sync</span>
             </span>
           </div>
 
@@ -112,8 +136,8 @@ export default function MainApp({ onBack }: MainAppProps) {
               initial={{ opacity: 0, scale: 0.8 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-xl border"
-              style={{ background: moodConfig.glassColor, borderColor: moodConfig.borderColor, backdropFilter: 'blur(8px)' }}
+              className="mood-card-strong flex items-center gap-2 px-3 py-1.5 rounded-[8px] border"
+              style={{ borderColor: moodConfig.borderColor, backdropFilter: 'blur(8px)' }}
             >
               <motion.div
                 animate={{ scale: [1, 1.2, 1] }}
@@ -122,8 +146,8 @@ export default function MainApp({ onBack }: MainAppProps) {
                 style={{ background: moodConfig.primaryColor }}
               />
               <span className="text-lg">{moodConfig.emoji}</span>
-              <span className="text-white font-semibold text-sm">{moodConfig.label}</span>
-              <div className="flex items-center gap-1 text-white/40">
+              <span className="mood-title font-bold text-sm">{moodConfig.label}</span>
+              <div className="mood-subtle flex items-center gap-1">
                 <Activity size={11} />
                 <span className="text-xs">Live</span>
               </div>
@@ -134,6 +158,55 @@ export default function MainApp({ onBack }: MainAppProps) {
 
       {/* Main content */}
       <div className="max-w-7xl mx-auto px-4 py-6">
+        <motion.section
+          key={`${activeEmotion}-hero`}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="mood-card relative overflow-hidden rounded-[8px] p-4 md:p-5 mb-5"
+        >
+          <div
+            className="absolute inset-x-0 top-0 h-1"
+            style={{ background: `linear-gradient(90deg, ${moodConfig.primaryColor}, ${moodConfig.secondaryColor}, ${moodConfig.accentColor})` }}
+          />
+          <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div className="flex items-start gap-4">
+              <motion.div
+                key={moodConfig.emoji}
+                initial={{ rotate: -8, scale: 0.9 }}
+                animate={{ rotate: 0, scale: 1 }}
+                className="mood-icon-tile flex h-14 w-14 shrink-0 items-center justify-center rounded-[8px] text-3xl"
+              >
+                {moodConfig.emoji}
+              </motion.div>
+              <div>
+                <div className="mood-subtle mb-1 flex items-center gap-1.5 text-xs font-black uppercase">
+                  <Sparkles size={13} />
+                  <span>Current Mood</span>
+                </div>
+                <h1 className="mood-display mood-title text-2xl font-black md:text-4xl">
+                  {moodConfig.headline}
+                </h1>
+                <p className="mood-muted mt-1 max-w-2xl text-sm md:text-base">
+                  {moodConfig.subline}
+                </p>
+              </div>
+            </div>
+            <div className="mood-inset flex items-center justify-between gap-4 rounded-[8px] px-4 py-3 md:min-w-52">
+              <div>
+                <p className="mood-subtle text-[10px] font-black uppercase">Detected</p>
+                <p className="mood-title text-sm font-black">{moodConfig.label}</p>
+              </div>
+              <motion.div
+                animate={{ scale: activeEmotion === 'happy' ? [1, 1.14, 1] : [1, 1.06, 1] }}
+                transition={{ duration: activeEmotion === 'happy' ? 1.6 : 2.4, repeat: Infinity }}
+                className="h-3 w-3 rounded-full"
+                style={{ background: moodConfig.primaryColor, boxShadow: `0 0 18px ${moodConfig.primaryColor}` }}
+              />
+            </div>
+          </div>
+        </motion.section>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
 
           {/* LEFT: Webcam + emotion analysis */}
@@ -172,7 +245,7 @@ export default function MainApp({ onBack }: MainAppProps) {
       </div>
 
       {/* Emergency Calm button */}
-      <EmergencyCalm onActivate={handleEmergencyActivate} />
+      <EmergencyCalm onActivate={handleEmergencyActivate} moodConfig={moodConfig} />
     </div>
   );
 }

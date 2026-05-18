@@ -2,21 +2,23 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { AlertCircle, X, Heart } from 'lucide-react';
+import { AlertCircle, X, Heart, Wind, Music, ShieldCheck } from 'lucide-react';
+import { MoodConfig } from '@/types';
 
 interface EmergencyCalmProps {
   onActivate: () => void;
+  moodConfig: MoodConfig;
 }
 
 const messages = [
-  "You are safe. You are stronger than this moment feels.",
-  "Take a slow breath. This feeling will pass.",
+  'You are safe. You are stronger than this moment feels.',
+  'Take a slow breath. This feeling will pass.',
   "You've handled hard things before. You can handle this too.",
-  "Your feelings are valid. Give yourself grace right now.",
-  "One breath at a time. You are not alone.",
+  'Your feelings are valid. Give yourself grace right now.',
+  'One breath at a time. You are not alone.',
 ];
 
-export default function EmergencyCalm({ onActivate }: EmergencyCalmProps) {
+export default function EmergencyCalm({ onActivate, moodConfig }: EmergencyCalmProps) {
   const [activated, setActivated] = useState(false);
   const [message] = useState(() => messages[Math.floor(Math.random() * messages.length)]);
 
@@ -27,7 +29,6 @@ export default function EmergencyCalm({ onActivate }: EmergencyCalmProps) {
 
   return (
     <>
-      {/* Fixed floating button */}
       <AnimatePresence>
         {!activated && (
           <motion.button
@@ -36,10 +37,10 @@ export default function EmergencyCalm({ onActivate }: EmergencyCalmProps) {
             exit={{ opacity: 0, scale: 0 }}
             transition={{ type: 'spring', delay: 1 }}
             onClick={handleClick}
-            className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-2xl font-bold text-white shadow-2xl"
+            className="fixed bottom-6 right-6 z-50 flex items-center gap-2 px-4 py-3 rounded-[8px] font-black text-white shadow-2xl"
             style={{
-              background: 'linear-gradient(135deg, #DC2626, #7C3AED)',
-              boxShadow: '0 0 30px rgba(220, 38, 38, 0.4), 0 8px 32px rgba(0,0,0,0.4)',
+              background: 'linear-gradient(135deg, #DC2626, #F97316)',
+              boxShadow: '0 0 30px rgba(220, 38, 38, 0.4), 0 8px 32px rgba(0,0,0,0.35)',
             }}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
@@ -55,7 +56,6 @@ export default function EmergencyCalm({ onActivate }: EmergencyCalmProps) {
         )}
       </AnimatePresence>
 
-      {/* Overlay modal */}
       <AnimatePresence>
         {activated && (
           <motion.div
@@ -63,71 +63,67 @@ export default function EmergencyCalm({ onActivate }: EmergencyCalmProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-50 flex items-center justify-center p-6"
-            style={{ background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(16px)' }}
+            style={{ background: 'rgba(0,0,0,0.72)', backdropFilter: 'blur(18px)' }}
           >
             <motion.div
-              initial={{ scale: 0.8, y: 40 }}
+              initial={{ scale: 0.88, y: 34 }}
               animate={{ scale: 1, y: 0 }}
-              exit={{ scale: 0.8, opacity: 0 }}
+              exit={{ scale: 0.88, opacity: 0 }}
               transition={{ type: 'spring', stiffness: 200, damping: 20 }}
-              className="relative max-w-md w-full rounded-3xl p-8 text-center border border-violet-500/30"
-              style={{
-                background: 'linear-gradient(135deg, rgba(124,58,237,0.2), rgba(6,182,212,0.1))',
-                backdropFilter: 'blur(20px)',
-                boxShadow: '0 0 80px rgba(124,58,237,0.3)',
-              }}
+              className="mood-card relative max-w-md w-full rounded-[8px] p-8 text-center"
             >
               <button
                 onClick={() => setActivated(false)}
-                className="absolute top-4 right-4 w-8 h-8 rounded-full flex items-center justify-center bg-white/10 hover:bg-white/20 text-white/60 hover:text-white transition-all"
+                className="mood-soft-button absolute top-4 right-4 w-8 h-8 rounded-[8px] flex items-center justify-center"
+                aria-label="Close calm message"
               >
                 <X size={16} />
               </button>
 
-              {/* Pulsing heart */}
               <motion.div
                 animate={{ scale: [1, 1.15, 1] }}
                 transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
                 className="inline-flex items-center justify-center w-16 h-16 rounded-full mb-6"
-                style={{ background: 'linear-gradient(135deg, rgba(220,38,38,0.3), rgba(124,58,237,0.3))' }}
+                style={{ background: `linear-gradient(135deg, ${moodConfig.primaryColor}38, ${moodConfig.accentColor}38)` }}
               >
                 <Heart size={28} className="text-red-400" fill="currentColor" />
               </motion.div>
 
-              <h2 className="text-2xl font-bold text-white mb-3">It's okay. You're safe.</h2>
-              <p className="text-slate-300 leading-relaxed mb-6 text-base">{message}</p>
+              <h2 className="mood-display mood-title text-2xl font-black mb-3">It's okay. You're safe.</h2>
+              <p className="mood-muted leading-relaxed mb-6 text-base">{message}</p>
 
               <div className="grid grid-cols-1 gap-3 mb-6 text-left">
                 {[
-                  { icon: '🫁', label: 'Breathing started', desc: 'Follow the circle rhythm' },
-                  { icon: '🎵', label: 'Calm music playing', desc: 'Let the sound guide you' },
-                  { icon: '💙', label: 'UI switched to calm mode', desc: 'A gentler environment for you' },
-                ].map(item => (
+                  { icon: Wind, label: 'Breathing started', desc: 'Follow the circle rhythm' },
+                  { icon: Music, label: 'Calm music selected', desc: 'Let the sound guide you' },
+                  { icon: ShieldCheck, label: 'Calm mode active', desc: 'The screen has softened' },
+                ].map(({ icon: Icon, label, desc }) => (
                   <motion.div
-                    key={item.label}
+                    key={label}
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
-                    className="flex items-center gap-3 p-3 rounded-xl bg-white/5 border border-white/10"
+                    className="mood-inset flex items-center gap-3 p-3 rounded-[8px]"
                   >
-                    <span className="text-xl">{item.icon}</span>
+                    <div className="mood-icon-tile flex h-9 w-9 items-center justify-center rounded-[8px]">
+                      <Icon size={17} />
+                    </div>
                     <div>
-                      <p className="text-white text-sm font-semibold">{item.label}</p>
-                      <p className="text-white/50 text-xs">{item.desc}</p>
+                      <p className="mood-title text-sm font-black">{label}</p>
+                      <p className="mood-muted text-xs">{desc}</p>
                     </div>
                   </motion.div>
                 ))}
               </div>
 
-              <p className="text-violet-300 font-semibold text-sm mb-4">
-                You are braver than you believe. ✨
+              <p className="mood-accent font-black text-sm mb-4">
+                One breath is enough to begin.
               </p>
 
               <button
                 onClick={() => setActivated(false)}
-                className="px-8 py-3 rounded-xl font-semibold text-white text-sm transition-all hover:scale-105"
-                style={{ background: 'linear-gradient(135deg, #7C3AED, #06B6D4)' }}
+                className="mood-primary-action px-8 py-3 rounded-[8px] font-black text-sm transition-all hover:scale-105"
               >
-                I feel a bit better 💙
+                I feel a bit better
               </button>
             </motion.div>
           </motion.div>

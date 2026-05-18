@@ -14,6 +14,12 @@ interface MusicPlayerProps {
 }
 
 const tracks: TrackType[] = ['calm', 'rain', 'upbeat', 'focus'];
+const trackEmoji: Record<TrackType, string> = {
+  calm: '\u{1F319}',
+  rain: '\u{1F327}',
+  upbeat: '\u{2600}',
+  focus: '\u{1F3AF}',
+};
 
 export default function MusicPlayer({ emotion, moodConfig }: MusicPlayerProps) {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -27,7 +33,6 @@ export default function MusicPlayer({ emotion, moodConfig }: MusicPlayerProps) {
     return () => { engineRef.current?.stop(); };
   }, []);
 
-  // Auto-switch track based on mood
   useEffect(() => {
     if (autoMode) {
       const moodTrack = moodConfig.musicTrack as TrackType;
@@ -66,27 +71,18 @@ export default function MusicPlayer({ emotion, moodConfig }: MusicPlayerProps) {
   const info = trackInfo[currentTrack];
 
   return (
-    <div
-      className="rounded-2xl p-5 border"
-      style={{ borderColor: moodConfig.borderColor, background: moodConfig.glassColor, backdropFilter: 'blur(12px)' }}
-    >
-      {/* Header */}
+    <div className="mood-card rounded-[8px] p-5">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center"
-            style={{ background: `${moodConfig.primaryColor}25` }}
-          >
+          <div className="mood-icon-tile w-8 h-8 rounded-[8px] flex items-center justify-center">
             <Music size={15} style={{ color: moodConfig.textAccent }} />
           </div>
-          <h3 className="font-semibold text-white text-sm">Ambient Player</h3>
+          <h3 className="mood-title font-black text-sm">Ambient Player</h3>
         </div>
         <button
           onClick={() => setAutoMode(!autoMode)}
-          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
-            autoMode
-              ? 'text-white border border-violet-500/50 bg-violet-500/20'
-              : 'text-white/40 border border-white/10'
+          className={`flex items-center gap-1.5 px-2.5 py-1 rounded-[8px] text-xs font-black ${
+            autoMode ? 'mood-chip' : 'mood-soft-button'
           }`}
         >
           <Zap size={11} />
@@ -94,12 +90,7 @@ export default function MusicPlayer({ emotion, moodConfig }: MusicPlayerProps) {
         </button>
       </div>
 
-      {/* Now playing */}
-      <div
-        className="relative rounded-xl p-4 mb-4 overflow-hidden"
-        style={{ background: `${moodConfig.primaryColor}15`, border: `1px solid ${moodConfig.borderColor}` }}
-      >
-        {/* Animated equalizer bars */}
+      <div className="mood-inset relative rounded-[8px] p-4 mb-4 overflow-hidden">
         <AnimatePresence>
           {isPlaying && (
             <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-end gap-0.5 h-8">
@@ -116,13 +107,13 @@ export default function MusicPlayer({ emotion, moodConfig }: MusicPlayerProps) {
           )}
         </AnimatePresence>
 
-        <div className="flex items-center gap-3">
-          <span className="text-2xl">{info.emoji}</span>
+        <div className="flex items-center gap-3 pr-12">
+          <span className="text-2xl">{trackEmoji[currentTrack]}</span>
           <div>
-            <p className="text-white font-semibold text-sm">{info.name}</p>
-            <p className="text-white/50 text-xs">{info.description}</p>
+            <p className="mood-title font-black text-sm">{info.name}</p>
+            <p className="mood-muted text-xs">{info.description}</p>
             {autoMode && (
-              <p className="text-xs mt-0.5" style={{ color: moodConfig.textAccent }}>
+              <p className="mood-accent text-xs font-bold mt-0.5">
                 Auto-matched to {moodConfig.label}
               </p>
             )}
@@ -130,44 +121,35 @@ export default function MusicPlayer({ emotion, moodConfig }: MusicPlayerProps) {
         </div>
       </div>
 
-      {/* Track selector */}
       <div className="grid grid-cols-4 gap-1.5 mb-4">
         {tracks.map(track => (
           <button
             key={track}
             onClick={() => handleTrackChange(track)}
-            className={`py-1.5 rounded-lg text-xs font-medium transition-all ${
-              currentTrack === track
-                ? 'text-white'
-                : 'text-white/40 hover:text-white/70'
+            className={`py-1.5 rounded-[8px] text-xs font-bold transition-all ${
+              currentTrack === track ? 'mood-chip' : 'mood-soft-button'
             }`}
-            style={
-              currentTrack === track
-                ? { background: `${moodConfig.primaryColor}30`, border: `1px solid ${moodConfig.borderColor}` }
-                : { border: '1px solid rgba(255,255,255,0.08)' }
-            }
           >
-            <div className="text-base">{trackInfo[track].emoji}</div>
+            <div className="text-base">{trackEmoji[track]}</div>
             <div className="text-[10px] mt-0.5 capitalize">{track}</div>
           </button>
         ))}
       </div>
 
-      {/* Controls */}
       <div className="flex items-center gap-3">
         <button
           onClick={handlePlayPause}
-          className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold transition-all hover:scale-105"
-          style={{ background: `linear-gradient(135deg, ${moodConfig.primaryColor}, ${moodConfig.accentColor})` }}
+          className="mood-primary-action w-10 h-10 rounded-full flex items-center justify-center font-bold transition-all hover:scale-105"
+          aria-label={isPlaying ? 'Pause ambient audio' : 'Play ambient audio'}
         >
           {isPlaying ? <Pause size={16} fill="white" /> : <Play size={16} fill="white" />}
         </button>
 
         <div className="flex items-center gap-2 flex-1">
           {volume === 0 ? (
-            <VolumeX size={14} className="text-white/40 shrink-0" />
+            <VolumeX size={14} className="mood-subtle shrink-0" />
           ) : (
-            <Volume2 size={14} className="text-white/40 shrink-0" />
+            <Volume2 size={14} className="mood-subtle shrink-0" />
           )}
           <input
             type="range"
@@ -178,15 +160,15 @@ export default function MusicPlayer({ emotion, moodConfig }: MusicPlayerProps) {
             onChange={handleVolumeChange}
             className="flex-1 h-1.5 appearance-none rounded-full outline-none cursor-pointer"
             style={{
-              background: `linear-gradient(to right, ${moodConfig.primaryColor} 0%, ${moodConfig.primaryColor} ${volume * 100}%, rgba(255,255,255,0.1) ${volume * 100}%, rgba(255,255,255,0.1) 100%)`,
+              background: `linear-gradient(to right, ${moodConfig.primaryColor} 0%, ${moodConfig.primaryColor} ${volume * 100}%, ${moodConfig.insetColor} ${volume * 100}%, ${moodConfig.insetColor} 100%)`,
             }}
           />
-          <span className="text-xs text-white/30 w-7 text-right">{Math.round(volume * 100)}%</span>
+          <span className="mood-subtle text-xs w-7 text-right">{Math.round(volume * 100)}%</span>
         </div>
       </div>
 
-      <p className="text-xs text-white/25 mt-3 text-center">
-        Generative ambient audio · Works offline · No files needed
+      <p className="mood-subtle text-xs mt-3 text-center">
+        Generative ambient audio - works offline
       </p>
     </div>
   );

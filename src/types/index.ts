@@ -18,12 +18,24 @@ export interface MoodConfig {
   secondaryColor: string;
   accentColor: string;
   glassColor: string;
+  cardColor: string;
+  cardStrongColor: string;
+  insetColor: string;
+  navColor: string;
   borderColor: string;
+  textColor: string;
+  mutedTextColor: string;
+  subtleTextColor: string;
   textAccent: string;
+  buttonTextColor: string;
+  shadowColor: string;
+  patternColor: string;
   animationSpeed: 'slow' | 'normal' | 'fast';
   particleColor: string;
   label: string;
   emoji: string;
+  headline: string;
+  subline: string;
   musicTrack: 'calm' | 'rain' | 'upbeat' | 'focus';
 }
 

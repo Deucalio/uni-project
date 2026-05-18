@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'MoodSync – AI Mood-Based Wellness App',
+  title: 'MoodSync - AI Mood-Based Wellness App',
   description:
     'Real-time facial emotion detection that dynamically adapts your wellness environment. Detect your mood, get personalized quotes, ambient music, breathing exercises and more.',
   keywords: ['mood detection', 'emotion AI', 'wellness app', 'facial recognition', 'mental health'],
@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#7C3AED',
+  themeColor: '#FFB000',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

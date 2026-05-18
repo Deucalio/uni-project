@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Wind, Play, Square, RotateCcw } from 'lucide-react';
+import { Wind, Play, Square } from 'lucide-react';
 import { Emotion, MoodConfig } from '@/types';
 
 interface BreathingExerciseProps {
@@ -22,9 +22,9 @@ const PATTERN = {
 
 const phaseText: Record<BreathPhase, string> = {
   idle: 'Ready',
-  inhale: 'Breathe In...',
+  inhale: 'Breathe In',
   hold: 'Hold',
-  exhale: 'Breathe Out...',
+  exhale: 'Breathe Out',
   rest: 'Rest',
 };
 
@@ -103,7 +103,6 @@ export default function BreathingExercise({ emotion, moodConfig, autoTrigger }: 
     setPhase('idle');
   }, [clearTimers]);
 
-  // Auto-trigger for stressed/fearful mood
   useEffect(() => {
     if (autoTrigger && (emotion === 'angry' || emotion === 'fearful') && !isActive) {
       setTimeout(start, 500);
@@ -127,47 +126,40 @@ export default function BreathingExercise({ emotion, moodConfig, autoTrigger }: 
   }[phase];
 
   return (
-    <div
-      className="rounded-2xl p-5 border flex flex-col"
-      style={{ borderColor: moodConfig.borderColor, background: moodConfig.glassColor, backdropFilter: 'blur(12px)' }}
-    >
-      {/* Header */}
+    <div className="mood-card rounded-[8px] p-5 flex flex-col">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${moodConfig.primaryColor}25` }}>
+          <div className="mood-icon-tile w-8 h-8 rounded-[8px] flex items-center justify-center">
             <Wind size={15} style={{ color: moodConfig.textAccent }} />
           </div>
-          <h3 className="font-semibold text-white text-sm">Breathing Exercise</h3>
+          <h3 className="mood-title font-black text-sm">Breathing Exercise</h3>
         </div>
         {isActive && (
-          <span className="text-xs text-white/50">
+          <span className="mood-muted text-xs font-bold">
             {Math.round(((Date.now() - startTime.current) / targetSeconds / 1000) * 100)}% done
           </span>
         )}
       </div>
 
-      {/* Breathing circle */}
       <div className="flex flex-col items-center justify-center py-6">
         <div className="relative flex items-center justify-center w-36 h-36 mb-6">
-          {/* Outer glow rings */}
           {isActive && (
             <>
               <motion.div
                 className="absolute inset-0 rounded-full"
-                animate={{ scale: circleScale + 0.15, opacity: [0.2, 0.4, 0.2] }}
+                animate={{ scale: circleScale + 0.15, opacity: [0.18, 0.38, 0.18] }}
                 transition={{ duration: phaseDuration, ease: phase === 'inhale' ? 'easeIn' : phase === 'exhale' ? 'easeOut' : 'linear' }}
-                style={{ background: `${moodConfig.primaryColor}15`, border: `1px solid ${moodConfig.primaryColor}30` }}
+                style={{ background: `${moodConfig.primaryColor}22`, border: `1px solid ${moodConfig.borderColor}` }}
               />
               <motion.div
                 className="absolute inset-0 rounded-full"
                 animate={{ scale: circleScale + 0.05 }}
                 transition={{ duration: phaseDuration, ease: phase === 'inhale' ? 'easeIn' : phase === 'exhale' ? 'easeOut' : 'linear' }}
-                style={{ background: `${moodConfig.primaryColor}20` }}
+                style={{ background: `${moodConfig.accentColor}22` }}
               />
             </>
           )}
 
-          {/* Main breathing circle */}
           <motion.div
             className="w-28 h-28 rounded-full flex items-center justify-center"
             animate={{ scale: circleScale }}
@@ -176,9 +168,9 @@ export default function BreathingExercise({ emotion, moodConfig, autoTrigger }: 
               ease: phase === 'inhale' ? 'easeIn' : phase === 'exhale' ? 'easeOut' : 'linear',
             }}
             style={{
-              background: `linear-gradient(135deg, ${moodConfig.primaryColor}60, ${moodConfig.accentColor}60)`,
+              background: `linear-gradient(135deg, ${moodConfig.primaryColor}72, ${moodConfig.accentColor}72)`,
               border: `2px solid ${moodConfig.borderColor}`,
-              boxShadow: isActive ? `0 0 30px ${moodConfig.primaryColor}40` : 'none',
+              boxShadow: isActive ? `0 0 32px ${moodConfig.primaryColor}55` : `0 12px 30px ${moodConfig.primaryColor}22`,
             }}
           >
             <div className="text-center">
@@ -188,77 +180,68 @@ export default function BreathingExercise({ emotion, moodConfig, autoTrigger }: 
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   exit={{ opacity: 0 }}
-                  className="text-white font-semibold text-sm"
+                  className="text-white font-black text-sm"
                 >
                   {phaseText[phase]}
                 </motion.p>
               </AnimatePresence>
               {isActive && (
-                <p className="text-white/60 text-2xl font-bold mt-1">{timeLeft}</p>
+                <p className="text-white/80 text-2xl font-black mt-1">{timeLeft}</p>
               )}
             </div>
           </motion.div>
         </div>
 
-        {/* Phase indicators */}
         <div className="flex gap-3 mb-5">
           {(['inhale', 'hold', 'exhale'] as BreathPhase[]).map(p => (
             <div
               key={p}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all ${phase === p ? 'text-white' : 'text-white/30'}`}
-              style={phase === p ? { background: `${moodConfig.primaryColor}30`, border: `1px solid ${moodConfig.borderColor}` } : { border: '1px solid transparent' }}
+              className={`px-2.5 py-1 rounded-[8px] text-xs font-bold transition-all ${phase === p ? 'mood-chip' : 'mood-subtle'}`}
+              style={phase === p ? undefined : { border: '1px solid transparent' }}
             >
               {p === 'inhale' ? '4s In' : p === 'hold' ? '2s Hold' : '6s Out'}
             </div>
           ))}
         </div>
 
-        {/* Stats */}
         {cycles > 0 && (
           <div className="flex gap-4 mb-4">
             <div className="text-center">
-              <p className="text-2xl font-bold text-white">{cycles}</p>
-              <p className="text-xs text-white/40">cycles</p>
+              <p className="mood-stat-number mood-title text-2xl font-black">{cycles}</p>
+              <p className="mood-subtle text-xs">cycles</p>
             </div>
             <div className="text-center">
-              <p className="text-2xl font-bold" style={{ color: moodConfig.textAccent }}>{totalSeconds}s</p>
-              <p className="text-xs text-white/40">elapsed</p>
+              <p className="mood-stat-number text-2xl font-black" style={{ color: moodConfig.textAccent }}>{totalSeconds}s</p>
+              <p className="mood-subtle text-xs">elapsed</p>
             </div>
           </div>
         )}
 
-        {/* Controls */}
         <div className="flex gap-2">
           {!isActive ? (
             <button
               onClick={start}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white transition-all hover:scale-105"
-              style={{ background: `linear-gradient(135deg, ${moodConfig.primaryColor}, ${moodConfig.accentColor})` }}
+              className="mood-primary-action flex items-center gap-2 px-6 py-2.5 rounded-[8px] text-sm font-black transition-all hover:scale-105"
             >
               <Play size={14} fill="white" />
               Start Breathing
             </button>
           ) : (
-            <>
-              <button
-                onClick={stop}
-                className="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-500/20 border border-red-500/30 hover:bg-red-500/30 transition-all"
-              >
-                <Square size={14} />
-                Stop
-              </button>
-            </>
+            <button
+              onClick={stop}
+              className="flex items-center gap-2 px-4 py-2.5 rounded-[8px] text-sm font-black text-white bg-red-500/20 border border-red-500/30 hover:bg-red-500/30 transition-all"
+            >
+              <Square size={14} />
+              Stop
+            </button>
           )}
         </div>
       </div>
 
       {(emotion === 'angry' || emotion === 'fearful') && !isActive && (
-        <div
-          className="rounded-xl p-3 text-center text-xs"
-          style={{ background: `${moodConfig.primaryColor}10`, border: `1px solid ${moodConfig.borderColor}` }}
-        >
-          <p style={{ color: moodConfig.textAccent }}>
-            💡 Breathing exercises can help calm {emotion === 'angry' ? 'stress' : 'anxiety'}. Try one now!
+        <div className="mood-inset rounded-[8px] p-3 text-center text-xs">
+          <p className="mood-accent font-bold">
+            Breathing can help lower {emotion === 'angry' ? 'stress' : 'anxiety'}. Try one slow round.
           </p>
         </div>
       )}

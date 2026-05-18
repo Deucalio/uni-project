@@ -1,8 +1,8 @@
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=Nunito+Sans:wght@400;500;600;700;800;900&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
 
 :root {
   --foreground-rgb: 255, 255, 255;
@@ -23,7 +23,7 @@ body {
   overflow-x: hidden;
   background: #000;
   color: #fff;
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: 'Nunito Sans', ui-sans-serif, system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -40,12 +40,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(139, 92, 246, 0.4);
+  background: var(--mood-primary, rgba(139, 92, 246, 0.4));
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(139, 92, 246, 0.6);
+  background: var(--mood-accent, rgba(139, 92, 246, 0.6));
 }
 
 /* Range input styling */
@@ -64,7 +64,7 @@ input[type='range']::-webkit-slider-thumb {
   border-radius: 50%;
   background: white;
   cursor: pointer;
-  box-shadow: 0 0 8px rgba(139, 92, 246, 0.6);
+  box-shadow: 0 0 8px var(--mood-primary, rgba(139, 92, 246, 0.6));
   transition: transform 0.15s;
 }
 
@@ -79,7 +79,133 @@ input[type='range']::-moz-range-thumb {
   background: white;
   cursor: pointer;
   border: none;
-  box-shadow: 0 0 8px rgba(139, 92, 246, 0.6);
+  box-shadow: 0 0 8px var(--mood-primary, rgba(139, 92, 246, 0.6));
+}
+
+.mood-app {
+  --mood-primary: #64748b;
+  --mood-secondary: #475569;
+  --mood-accent: #94a3b8;
+  --mood-card: rgba(15, 23, 42, 0.48);
+  --mood-card-strong: rgba(30, 41, 59, 0.62);
+  --mood-inset: rgba(15, 23, 42, 0.34);
+  --mood-border: rgba(203, 213, 225, 0.24);
+  --mood-text: #f8fafc;
+  --mood-muted: rgba(248, 250, 252, 0.68);
+  --mood-subtle: rgba(248, 250, 252, 0.42);
+  --mood-accent-text: #dce7f5;
+  --mood-nav: rgba(15, 23, 42, 0.7);
+  --mood-shadow: 0 22px 80px rgba(15, 23, 42, 0.32);
+  --mood-pattern: rgba(203, 213, 225, 0.1);
+  color: var(--mood-text);
+  transition: color 600ms ease;
+}
+
+.mood-display {
+  font-family: 'Fraunces', Georgia, serif;
+  letter-spacing: 0;
+}
+
+.mood-card {
+  background: var(--mood-card);
+  border: 1px solid var(--mood-border);
+  box-shadow: var(--mood-shadow);
+  color: var(--mood-text);
+  backdrop-filter: blur(18px) saturate(1.18);
+  -webkit-backdrop-filter: blur(18px) saturate(1.18);
+  transition: background 700ms ease, border-color 700ms ease, color 500ms ease, box-shadow 700ms ease;
+}
+
+.mood-card-strong {
+  background: var(--mood-card-strong);
+}
+
+.mood-inset {
+  background: var(--mood-inset);
+  border: 1px solid var(--mood-border);
+  color: var(--mood-text);
+  transition: background 700ms ease, border-color 700ms ease, color 500ms ease;
+}
+
+.mood-title {
+  color: var(--mood-text);
+}
+
+.mood-muted {
+  color: var(--mood-muted);
+}
+
+.mood-subtle {
+  color: var(--mood-subtle);
+}
+
+.mood-accent {
+  color: var(--mood-accent-text);
+}
+
+.mood-icon-tile {
+  background: color-mix(in srgb, var(--mood-primary) 18%, transparent);
+  color: var(--mood-accent-text);
+  border: 1px solid color-mix(in srgb, var(--mood-primary) 22%, transparent);
+}
+
+.mood-soft-button {
+  background: color-mix(in srgb, var(--mood-card-strong) 88%, transparent);
+  border: 1px solid var(--mood-border);
+  color: var(--mood-muted);
+  transition: transform 160ms ease, background 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+.mood-soft-button:hover {
+  background: color-mix(in srgb, var(--mood-card-strong) 100%, white 8%);
+  color: var(--mood-text);
+  border-color: color-mix(in srgb, var(--mood-primary) 50%, var(--mood-border));
+}
+
+.mood-chip {
+  background: color-mix(in srgb, var(--mood-primary) 18%, transparent);
+  border: 1px solid color-mix(in srgb, var(--mood-primary) 30%, transparent);
+  color: var(--mood-accent-text);
+}
+
+.mood-gradient-text {
+  background: linear-gradient(100deg, var(--mood-primary), var(--mood-secondary), var(--mood-accent));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.mood-pattern-layer {
+  background-image:
+    linear-gradient(120deg, transparent 0 32%, var(--mood-pattern) 32% 33%, transparent 33% 66%, var(--mood-pattern) 66% 67%, transparent 67%),
+    repeating-linear-gradient(90deg, transparent 0 38px, var(--mood-pattern) 39px 40px);
+  background-size: 280px 280px, 80px 80px;
+  opacity: 0.52;
+  mix-blend-mode: soft-light;
+}
+
+.mood-noise-layer {
+  background-image:
+    linear-gradient(90deg, rgba(255,255,255,0.035) 1px, transparent 1px),
+    linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(to bottom, black, transparent 86%);
+  opacity: 0.45;
+}
+
+.mood-primary-action {
+  background: linear-gradient(135deg, var(--mood-primary), var(--mood-secondary), var(--mood-accent));
+  color: var(--mood-button-text, white);
+  box-shadow: 0 14px 34px color-mix(in srgb, var(--mood-primary) 24%, transparent);
+}
+
+.mood-primary-action:hover {
+  transform: translateY(-1px);
+}
+
+.mood-stat-number {
+  font-family: 'Fraunces', Georgia, serif;
+  letter-spacing: 0;
 }
 
 /* Glass card utility */

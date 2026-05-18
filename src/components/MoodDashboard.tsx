@@ -13,7 +13,12 @@ interface MoodDashboardProps {
 }
 
 const emotionEmoji: Record<Emotion, string> = {
-  happy: '😊', sad: '😢', angry: '😤', neutral: '😐', surprised: '😲', fearful: '😨',
+  happy: '\u{1F60A}',
+  sad: '\u{1F622}',
+  angry: '\u{1F624}',
+  neutral: '\u{1F610}',
+  surprised: '\u{1F632}',
+  fearful: '\u{1F628}',
 };
 
 export default function MoodDashboard({ currentEmotion, moodConfig }: MoodDashboardProps) {
@@ -24,57 +29,42 @@ export default function MoodDashboard({ currentEmotion, moodConfig }: MoodDashbo
   const maxCount = Math.max(...weeklySummary.map(d => d.count), 1);
 
   return (
-    <div
-      className="rounded-2xl p-5 border flex flex-col"
-      style={{ borderColor: moodConfig.borderColor, background: moodConfig.glassColor, backdropFilter: 'blur(12px)' }}
-    >
-      {/* Header */}
+    <div className="mood-card rounded-[8px] p-5 flex flex-col">
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: `${moodConfig.primaryColor}25` }}>
+          <div className="mood-icon-tile w-8 h-8 rounded-[8px] flex items-center justify-center">
             <BarChart2 size={15} style={{ color: moodConfig.textAccent }} />
           </div>
-          <h3 className="font-semibold text-white text-sm">Mood Dashboard</h3>
+          <h3 className="mood-title font-black text-sm">Mood Dashboard</h3>
         </div>
         <button
           onClick={clearHistory}
-          className="flex items-center gap-1.5 px-2 py-1 rounded-lg text-xs text-white/30 hover:text-red-400 hover:bg-red-500/10 transition-all border border-transparent hover:border-red-500/20"
+          className="flex items-center gap-1.5 px-2 py-1 rounded-[8px] text-xs text-red-400/80 hover:text-red-500 hover:bg-red-500/10 transition-all border border-transparent hover:border-red-500/20"
         >
           <Trash2 size={11} />
           Clear
         </button>
       </div>
 
-      {/* Stats row */}
       <div className="grid grid-cols-3 gap-2 mb-4">
-        <div
-          className="rounded-xl p-3 text-center border"
-          style={{ background: `${moodConfig.primaryColor}10`, borderColor: moodConfig.borderColor }}
-        >
-          <p className="text-xl font-bold text-white">{history.length}</p>
-          <p className="text-xs text-white/40 mt-0.5">Detections</p>
+        <div className="mood-inset rounded-[8px] p-3 text-center">
+          <p className="mood-stat-number mood-title text-2xl font-black">{history.length}</p>
+          <p className="mood-subtle text-xs mt-0.5">Detections</p>
         </div>
-        <div
-          className="rounded-xl p-3 text-center border"
-          style={{ background: `${moodConfig.primaryColor}10`, borderColor: moodConfig.borderColor }}
-        >
-          <p className="text-xl font-bold">{mostFrequent ? emotionEmoji[mostFrequent] : '—'}</p>
-          <p className="text-xs text-white/40 mt-0.5">Top Mood</p>
+        <div className="mood-inset rounded-[8px] p-3 text-center">
+          <p className="text-2xl font-black">{mostFrequent ? emotionEmoji[mostFrequent] : '-'}</p>
+          <p className="mood-subtle text-xs mt-0.5">Top Mood</p>
         </div>
-        <div
-          className="rounded-xl p-3 text-center border"
-          style={{ background: `${moodConfig.primaryColor}10`, borderColor: moodConfig.borderColor }}
-        >
-          <p className="text-xl font-bold">{emotionEmoji[currentEmotion]}</p>
-          <p className="text-xs text-white/40 mt-0.5">Now</p>
+        <div className="mood-inset rounded-[8px] p-3 text-center">
+          <p className="text-2xl font-black">{emotionEmoji[currentEmotion]}</p>
+          <p className="mood-subtle text-xs mt-0.5">Now</p>
         </div>
       </div>
 
-      {/* Weekly chart */}
       <div className="mb-4">
         <div className="flex items-center gap-1.5 mb-3">
-          <TrendingUp size={12} className="text-white/40" />
-          <p className="text-xs text-white/40 uppercase tracking-wider">7-Day Mood Timeline</p>
+          <TrendingUp size={12} className="mood-subtle" />
+          <p className="mood-subtle text-xs font-black uppercase">7-Day Mood Timeline</p>
         </div>
         <div className="flex items-end gap-1.5 h-24">
           {weeklySummary.map((day, i) => {
@@ -88,12 +78,16 @@ export default function MoodDashboard({ currentEmotion, moodConfig }: MoodDashbo
                       initial={{ height: 0 }}
                       animate={{ height: `${barHeight}%` }}
                       transition={{ duration: 0.5, delay: i * 0.07 }}
-                      className="w-full rounded-t-md relative group cursor-pointer"
-                      style={{ background: config ? `${config.primaryColor}80` : 'rgba(255,255,255,0.1)', border: config ? `1px solid ${config.borderColor}` : 'none' }}
+                      className="w-full rounded-t-[6px] relative group cursor-pointer"
+                      style={{
+                        background: config
+                          ? `linear-gradient(180deg, ${config.primaryColor}, ${config.secondaryColor})`
+                          : moodConfig.insetColor,
+                        border: config ? `1px solid ${config.borderColor}` : `1px solid ${moodConfig.borderColor}`,
+                      }}
                     >
-                      {/* Tooltip */}
                       <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 hidden group-hover:flex flex-col items-center z-10">
-                        <div className="px-2 py-1 rounded-lg bg-black/90 border border-white/10 text-xs text-white whitespace-nowrap">
+                        <div className="px-2 py-1 rounded-[8px] bg-black/90 border border-white/10 text-xs text-white whitespace-nowrap">
                           {day.count}x {day.emotion || 'none'}
                         </div>
                       </div>
@@ -104,10 +98,10 @@ export default function MoodDashboard({ currentEmotion, moodConfig }: MoodDashbo
                       )}
                     </motion.div>
                   ) : (
-                    <div className="w-full rounded-t-md bg-white/5" style={{ height: '4px' }} />
+                    <div className="w-full rounded-t-[6px]" style={{ height: '4px', background: moodConfig.insetColor }} />
                   )}
                 </div>
-                <p className="text-[9px] text-white/30 text-center leading-tight">
+                <p className="mood-subtle text-[9px] text-center leading-tight">
                   {day.label.split(' ')[0]}
                   <br />
                   {day.label.split(' ').slice(1).join(' ')}
@@ -118,14 +112,13 @@ export default function MoodDashboard({ currentEmotion, moodConfig }: MoodDashbo
         </div>
       </div>
 
-      {/* Recent history */}
       <div>
         <div className="flex items-center gap-1.5 mb-2">
-          <Clock size={12} className="text-white/40" />
-          <p className="text-xs text-white/40 uppercase tracking-wider">Recent</p>
+          <Clock size={12} className="mood-subtle" />
+          <p className="mood-subtle text-xs font-black uppercase">Recent</p>
         </div>
         {history.length === 0 ? (
-          <p className="text-xs text-white/25 text-center py-2">No mood data yet. Start detection!</p>
+          <p className="mood-subtle text-xs text-center py-2">No mood data yet. Start detection.</p>
         ) : (
           <div className="flex flex-wrap gap-1.5">
             {history.slice(0, 10).map((entry, i) => {
@@ -136,7 +129,7 @@ export default function MoodDashboard({ currentEmotion, moodConfig }: MoodDashbo
                   initial={{ opacity: 0, scale: 0 }}
                   animate={{ opacity: 1, scale: 1 }}
                   transition={{ delay: i * 0.05 }}
-                  className="flex items-center gap-1 px-2 py-0.5 rounded-full text-xs"
+                  className="flex items-center gap-1 px-2 py-0.5 rounded-[8px] text-xs font-bold"
                   style={{ background: `${cfg.primaryColor}20`, border: `1px solid ${cfg.borderColor}`, color: cfg.textAccent }}
                 >
                   {emotionEmoji[entry.emotion]} {cfg.label}

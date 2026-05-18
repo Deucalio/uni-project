@@ -9,10 +9,10 @@ import HomePage from '@/components/HomePage';
 const MainApp = dynamic(() => import('@/components/MainApp'), {
   ssr: false,
   loading: () => (
-    <div className="min-h-screen bg-black flex items-center justify-center">
+    <div className="min-h-screen flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #FFF7B8, #FF8E72, #5CD7FF)' }}>
       <div className="text-center">
-        <div className="w-12 h-12 rounded-full border-2 border-violet-500 border-t-transparent animate-spin mx-auto mb-4" />
-        <p className="text-slate-400 text-sm">Loading MoodSync...</p>
+        <div className="w-12 h-12 rounded-full border-2 border-orange-500 border-t-transparent animate-spin mx-auto mb-4" />
+        <p className="text-orange-950 text-sm font-bold">Loading MoodSync...</p>
       </div>
     </div>
   ),

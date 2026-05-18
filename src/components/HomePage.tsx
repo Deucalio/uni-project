@@ -1,7 +1,8 @@
 'use client';
 
+import type { CSSProperties } from 'react';
 import { motion } from 'framer-motion';
-import { Brain, Sparkles, Heart, Music, Smile, ChevronRight } from 'lucide-react';
+import { Brain, Sparkles, Heart, Music, Smile, ChevronRight, Camera } from 'lucide-react';
 
 interface HomePageProps {
   onStart: () => void;
@@ -9,159 +10,183 @@ interface HomePageProps {
 
 const features = [
   { icon: Brain, label: 'AI Emotion Detection', desc: 'Real-time facial analysis' },
-  { icon: Heart, label: 'Mood-Adaptive UI', desc: 'Interface that feels you' },
-  { icon: Music, label: 'Ambient Soundscapes', desc: 'Generative healing audio' },
-  { icon: Smile, label: 'Wellness Tools', desc: 'Breathing, quotes & more' },
+  { icon: Heart, label: 'Mood-Adaptive UI', desc: 'Colors, cards, and copy respond' },
+  { icon: Music, label: 'Ambient Soundscapes', desc: 'Generative audio for each mood' },
+  { icon: Smile, label: 'Wellness Tools', desc: 'Breathing, quotes, jokes, and history' },
 ];
 
-const Particle = ({ delay, x, y }: { delay: number; x: string; y: string }) => (
+const themeStyle = {
+  '--mood-primary': '#FFB000',
+  '--mood-secondary': '#FF6B4A',
+  '--mood-accent': '#00AEEF',
+  '--mood-card': 'rgba(255, 255, 255, 0.64)',
+  '--mood-card-strong': 'rgba(255, 255, 255, 0.84)',
+  '--mood-inset': 'rgba(255, 248, 213, 0.72)',
+  '--mood-border': 'rgba(255, 145, 77, 0.42)',
+  '--mood-text': '#342103',
+  '--mood-muted': 'rgba(52, 33, 3, 0.68)',
+  '--mood-subtle': 'rgba(52, 33, 3, 0.46)',
+  '--mood-accent-text': '#C2410C',
+  '--mood-button-text': '#FFFFFF',
+  '--mood-nav': 'rgba(255, 255, 255, 0.72)',
+  '--mood-shadow': '0 24px 90px rgba(255, 111, 177, 0.20), 0 12px 36px rgba(255, 176, 0, 0.16)',
+  '--mood-pattern': 'rgba(194, 65, 12, 0.16)',
+} as CSSProperties;
+
+const Confetti = ({ delay, x, y }: { delay: number; x: string; y: string }) => (
   <motion.div
-    className="absolute w-1 h-1 rounded-full bg-violet-400 opacity-60"
-    style={{ left: x, top: y }}
-    animate={{ y: [0, -30, 0], opacity: [0.6, 1, 0.6] }}
+    className="absolute opacity-40"
+    style={{
+      left: x,
+      top: y,
+      width: delay % 2 ? 9 : 5,
+      height: delay % 2 ? 3 : 5,
+      borderRadius: delay % 2 ? 2 : 999,
+      background: delay % 3 ? '#FF6B4A' : '#00AEEF',
+    }}
+    animate={{ y: [0, -28, 0], rotate: [0, delay % 2 ? 18 : -18, 0], opacity: [0.2, 0.56, 0.2] }}
     transition={{ duration: 3 + delay, repeat: Infinity, delay, ease: 'easeInOut' }}
   />
 );
 
 export default function HomePage({ onStart }: HomePageProps) {
   return (
-    <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-black">
-      {/* Animated gradient background */}
-      <motion.div
-        className="absolute inset-0"
-        animate={{
-          background: [
-            'radial-gradient(ellipse at 20% 50%, rgba(139,92,246,0.3) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(236,72,153,0.2) 0%, transparent 60%), #000',
-            'radial-gradient(ellipse at 60% 80%, rgba(59,130,246,0.3) 0%, transparent 60%), radial-gradient(ellipse at 30% 30%, rgba(139,92,246,0.25) 0%, transparent 60%), #000',
-            'radial-gradient(ellipse at 20% 50%, rgba(139,92,246,0.3) 0%, transparent 60%), radial-gradient(ellipse at 80% 20%, rgba(236,72,153,0.2) 0%, transparent 60%), #000',
-          ],
-        }}
-        transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
-      />
+    <div
+      className="mood-app relative min-h-screen flex flex-col items-center justify-center overflow-hidden"
+      style={{
+        ...themeStyle,
+        background:
+          'linear-gradient(135deg, #FFF7B8 0%, #FFD36E 30%, #FF8E72 58%, #FF6FB1 78%, #5CD7FF 100%)',
+      }}
+    >
+      <div className="mood-pattern-layer absolute inset-0 pointer-events-none" />
+      <div className="mood-noise-layer absolute inset-0 pointer-events-none" />
 
-      {/* Floating particles */}
-      {Array.from({ length: 20 }).map((_, i) => (
-        <Particle
+      {Array.from({ length: 24 }).map((_, i) => (
+        <Confetti
           key={i}
-          delay={i * 0.3}
+          delay={i * 0.24}
           x={`${5 + (i * 4.7) % 90}%`}
           y={`${10 + (i * 7.3) % 80}%`}
         />
       ))}
 
-      {/* Grid lines overlay */}
-      <div
-        className="absolute inset-0 opacity-5"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgba(139,92,246,1) 1px, transparent 1px), linear-gradient(90deg, rgba(139,92,246,1) 1px, transparent 1px)',
-          backgroundSize: '60px 60px',
-        }}
-      />
-
-      <div className="relative z-10 flex flex-col items-center text-center px-6 max-w-5xl mx-auto">
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: -20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6 }}
-          className="mb-6 flex items-center gap-2 px-4 py-1.5 rounded-full border border-violet-500/40 bg-violet-500/10 text-violet-300 text-sm font-medium"
-        >
-          <Sparkles size={14} />
-          <span>AI-Powered Emotional Wellness</span>
-        </motion.div>
-
-        {/* Logo/Title */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, type: 'spring' }}
-          className="mb-4"
-        >
-          <h1 className="text-7xl md:text-9xl font-black tracking-tighter">
-            <span className="bg-gradient-to-r from-violet-400 via-pink-400 to-cyan-400 bg-clip-text text-transparent">
-              Mood
-            </span>
-            <span className="text-white">Sync</span>
-          </h1>
-        </motion.div>
-
-        {/* Tagline */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3, duration: 0.7 }}
-          className="text-xl md:text-2xl text-slate-400 mb-3 font-light"
-        >
-          Your AI-powered emotional wellness companion
-        </motion.p>
-        <motion.p
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.5 }}
-          className="text-slate-500 mb-12 max-w-lg"
-        >
-          Detects your facial emotions in real-time and dynamically adapts your entire environment
-          — music, colors, quotes, and wellness tools — to match your mood.
-        </motion.p>
-
-        {/* CTA Button */}
-        <motion.button
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.6, duration: 0.6 }}
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.97 }}
-          onClick={onStart}
-          className="group relative mb-16 px-10 py-5 rounded-2xl font-bold text-lg text-white overflow-hidden"
-          style={{
-            background: 'linear-gradient(135deg, #7C3AED, #EC4899)',
-            boxShadow: '0 0 40px rgba(124,58,237,0.5), 0 0 80px rgba(124,58,237,0.2)',
-          }}
-        >
+      <div className="relative z-10 grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-6 py-10 lg:grid-cols-[1fr_380px]">
+        <div className="text-center lg:text-left">
           <motion.div
-            className="absolute inset-0 bg-white"
-            initial={{ opacity: 0 }}
-            whileHover={{ opacity: 0.08 }}
-          />
-          <span className="relative flex items-center gap-3">
-            Start Mood Detection
-            <ChevronRight size={20} className="group-hover:translate-x-1 transition-transform" />
-          </span>
-        </motion.button>
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="mood-chip mb-6 inline-flex items-center gap-2 rounded-[8px] px-4 py-1.5 text-sm font-black"
+          >
+            <Sparkles size={14} />
+            <span>AI-Powered Emotional Wellness</span>
+          </motion.div>
 
-        {/* Feature cards */}
+          <motion.h1
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, type: 'spring' }}
+            className="mood-display text-6xl font-black md:text-8xl"
+          >
+            <span className="mood-gradient-text">Mood</span>
+            <span className="mood-title">Sync</span>
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2, duration: 0.7 }}
+            className="mood-title mt-5 max-w-2xl text-2xl font-black md:text-3xl"
+          >
+            A camera-aware wellness space that changes with your expression.
+          </motion.p>
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.35 }}
+            className="mood-muted mt-3 max-w-xl text-base"
+          >
+            Detect your mood locally, then let the interface shift its colors, quotes, audio, and tools around you.
+          </motion.p>
+
+          <motion.button
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.5, duration: 0.6 }}
+            whileHover={{ scale: 1.03 }}
+            whileTap={{ scale: 0.97 }}
+            onClick={onStart}
+            className="mood-primary-action group relative mt-9 px-9 py-4 rounded-[8px] font-black text-lg overflow-hidden"
+          >
+            <span className="relative flex items-center gap-3">
+              Start Mood Detection
+              <ChevronRight size={20} className="group-hover:translate-x-1 transition-transform" />
+            </span>
+          </motion.button>
+        </div>
+
         <motion.div
-          initial={{ opacity: 0, y: 40 }}
+          initial={{ opacity: 0, x: 24 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ delay: 0.35, duration: 0.7 }}
+          className="mood-card rounded-[8px] p-4"
+        >
+          <div className="mood-inset relative aspect-[4/5] overflow-hidden rounded-[8px] p-4">
+            <div className="absolute inset-x-4 top-4 flex items-center justify-between">
+              <div className="mood-chip flex items-center gap-2 rounded-[8px] px-3 py-1 text-xs font-black">
+                <Camera size={12} />
+                Live Mood
+              </div>
+              <div className="h-3 w-3 rounded-full bg-emerald-500 shadow-[0_0_18px_rgba(16,185,129,0.8)]" />
+            </div>
+            <div className="flex h-full flex-col items-center justify-center text-center">
+              <motion.div
+                animate={{ scale: [1, 1.08, 1], rotate: [0, 2, 0] }}
+                transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
+                className="mb-5 flex h-32 w-32 items-center justify-center rounded-full text-7xl"
+                style={{ background: 'linear-gradient(135deg, rgba(255,176,0,0.34), rgba(0,174,239,0.28))' }}
+              >
+                {'\u{1F60A}'}
+              </motion.div>
+              <p className="mood-display mood-title text-3xl font-black">Sunshine mode</p>
+              <p className="mood-muted mt-2 max-w-xs text-sm">
+                Happy detection swaps in brighter surfaces, warmer text, upbeat audio, and joyful quotes.
+              </p>
+            </div>
+          </div>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 32 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.8, duration: 0.7 }}
-          className="grid grid-cols-2 md:grid-cols-4 gap-4 w-full max-w-3xl"
+          transition={{ delay: 0.7, duration: 0.7 }}
+          className="grid grid-cols-2 gap-3 lg:col-span-2 md:grid-cols-4"
         >
           {features.map(({ icon: Icon, label, desc }, i) => (
             <motion.div
               key={label}
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: 0.9 + i * 0.1 }}
-              className="flex flex-col items-center p-4 rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm"
+              transition={{ delay: 0.8 + i * 0.08 }}
+              className="mood-card rounded-[8px] p-4"
             >
-              <div className="w-10 h-10 rounded-xl bg-violet-500/20 flex items-center justify-center mb-3">
-                <Icon size={20} className="text-violet-400" />
+              <div className="mood-icon-tile mb-3 flex h-10 w-10 items-center justify-center rounded-[8px]">
+                <Icon size={20} />
               </div>
-              <p className="text-white text-sm font-semibold">{label}</p>
-              <p className="text-slate-500 text-xs mt-1">{desc}</p>
+              <p className="mood-title text-sm font-black">{label}</p>
+              <p className="mood-muted mt-1 text-xs">{desc}</p>
             </motion.div>
           ))}
         </motion.div>
 
-        {/* Webcam notice */}
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 1.3 }}
-          className="mt-8 text-slate-600 text-xs"
+          transition={{ delay: 1.2 }}
+          className="mood-subtle text-center text-xs lg:col-span-2"
         >
-          Requires webcam permission · All processing happens locally · No data is sent to any server
+          Requires webcam permission - all processing happens locally - no data is sent to any server
         </motion.p>
       </div>
     </div>

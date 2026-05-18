@@ -94,10 +94,9 @@ export default function WebcamDetector({ onEmotionChange, moodConfig }: WebcamDe
     <div className="flex flex-col gap-4 h-full">
       {/* Camera feed card */}
       <div
-        className="relative rounded-2xl overflow-hidden border"
-        style={{ borderColor: moodConfig.borderColor, background: moodConfig.glassColor, backdropFilter: 'blur(12px)' }}
+        className="mood-card relative rounded-[8px] overflow-hidden"
       >
-        <div className="aspect-video relative bg-black/50">
+        <div className="aspect-video relative" style={{ background: moodConfig.cardStrongColor }}>
           <video
             ref={videoRef}
             className="w-full h-full object-cover"
@@ -128,21 +127,22 @@ export default function WebcamDetector({ onEmotionChange, moodConfig }: WebcamDe
                   </>
                 ) : isLoading ? (
                   <>
-                    <Loader2 className="text-violet-400 animate-spin" size={40} />
+                    <Loader2 className="animate-spin" size={40} style={{ color: moodConfig.primaryColor }} />
                     <div className="w-48">
-                      <div className="h-1.5 bg-white/10 rounded-full overflow-hidden">
+                      <div className="h-1.5 rounded-full overflow-hidden" style={{ background: moodConfig.insetColor }}>
                         <motion.div
-                          className="h-full bg-violet-400 rounded-full"
+                          className="h-full rounded-full"
+                          style={{ background: `linear-gradient(90deg, ${moodConfig.primaryColor}, ${moodConfig.accentColor})` }}
                           animate={{ width: `${loadProgress}%` }}
                         />
                       </div>
-                      <p className="text-slate-400 text-xs mt-2">Loading AI models... {loadProgress}%</p>
+                      <p className="mood-muted text-xs mt-2">Loading AI models... {loadProgress}%</p>
                     </div>
                   </>
                 ) : (
                   <>
-                    <ScanFace className="text-slate-500" size={48} />
-                    <p className="text-slate-500 text-sm">Camera is off</p>
+                    <ScanFace size={48} style={{ color: moodConfig.textAccent }} />
+                    <p className="mood-muted text-sm">Camera is off</p>
                   </>
                 )}
               </motion.div>
@@ -169,7 +169,7 @@ export default function WebcamDetector({ onEmotionChange, moodConfig }: WebcamDe
                 initial={{ opacity: 0, scale: 0.8, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.8 }}
-                className="absolute bottom-3 left-3 px-3 py-1.5 rounded-xl backdrop-blur-md bg-black/50 border border-white/20"
+                className="absolute bottom-3 left-3 px-3 py-1.5 rounded-[8px] backdrop-blur-md bg-black/50 border border-white/20"
               >
                 <span className="text-sm font-semibold text-white flex items-center gap-2">
                   <span className="text-lg">{moodConfig.emoji}</span>
@@ -186,8 +186,7 @@ export default function WebcamDetector({ onEmotionChange, moodConfig }: WebcamDe
             <button
               onClick={startCamera}
               disabled={isLoading}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              style={{ background: `linear-gradient(135deg, ${moodConfig.primaryColor}, ${moodConfig.accentColor})` }}
+              className="mood-primary-action flex-1 flex items-center justify-center gap-2 py-2.5 rounded-[8px] font-black text-sm transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Camera size={16} />
               {isLoading ? 'Loading Models...' : 'Start Camera'}
@@ -195,7 +194,7 @@ export default function WebcamDetector({ onEmotionChange, moodConfig }: WebcamDe
           ) : (
             <button
               onClick={stopCamera}
-              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl font-semibold text-sm text-white bg-red-500/20 border border-red-500/40 hover:bg-red-500/30 transition-all"
+              className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-[8px] font-black text-sm text-white bg-red-500/20 border border-red-500/40 hover:bg-red-500/30 transition-all"
             >
               <CameraOff size={16} />
               Stop Camera
@@ -206,18 +205,17 @@ export default function WebcamDetector({ onEmotionChange, moodConfig }: WebcamDe
 
       {/* Emotion confidence bars */}
       <div
-        className="rounded-2xl p-4 border"
-        style={{ borderColor: moodConfig.borderColor, background: moodConfig.glassColor, backdropFilter: 'blur(12px)' }}
+        className="mood-card rounded-[8px] p-4"
       >
-        <h3 className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-3">
+        <h3 className="mood-subtle text-xs font-black uppercase mb-3">
           Emotion Analysis
         </h3>
         <div className="flex flex-col gap-2">
           {emotionScores.length > 0 ? (
             emotionScores.slice(0, 6).map(({ emotion, confidence }) => (
               <div key={emotion} className="flex items-center gap-2">
-                <span className="w-20 text-xs text-white/70 capitalize">{emotion}</span>
-                <div className="flex-1 h-2 bg-white/10 rounded-full overflow-hidden">
+                <span className="mood-muted w-20 text-xs font-bold capitalize">{emotion}</span>
+                <div className="flex-1 h-2 rounded-full overflow-hidden" style={{ background: moodConfig.insetColor }}>
                   <motion.div
                     className="h-full rounded-full"
                     initial={{ width: 0 }}
@@ -226,7 +224,7 @@ export default function WebcamDetector({ onEmotionChange, moodConfig }: WebcamDe
                     style={{ backgroundColor: emotionBarColors[emotion] || '#8B5CF6' }}
                   />
                 </div>
-                <span className="w-10 text-xs text-white/50 text-right">
+                <span className="mood-subtle w-10 text-xs text-right">
                   {Math.round(confidence * 100)}%
                 </span>
               </div>
@@ -234,9 +232,9 @@ export default function WebcamDetector({ onEmotionChange, moodConfig }: WebcamDe
           ) : (
             Array.from({ length: 5 }).map((_, i) => (
               <div key={i} className="flex items-center gap-2 animate-pulse">
-                <div className="w-20 h-2.5 bg-white/10 rounded" />
-                <div className="flex-1 h-2 bg-white/10 rounded-full" />
-                <div className="w-10 h-2.5 bg-white/10 rounded" />
+                <div className="w-20 h-2.5 rounded" style={{ background: moodConfig.insetColor }} />
+                <div className="flex-1 h-2 rounded-full" style={{ background: moodConfig.insetColor }} />
+                <div className="w-10 h-2.5 rounded" style={{ background: moodConfig.insetColor }} />
               </div>
             ))
           )}

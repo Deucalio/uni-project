@@ -52,30 +52,19 @@ export default function QuoteSystem({ emotion, moodConfig }: QuoteSystemProps) {
   };
 
   return (
-    <div
-      className="rounded-2xl p-5 border h-full flex flex-col"
-      style={{ borderColor: moodConfig.borderColor, background: moodConfig.glassColor, backdropFilter: 'blur(12px)' }}
-    >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
+    <div className="mood-card rounded-[8px] p-5 h-full flex flex-col">
+      <div className="flex items-center justify-between mb-4 gap-3">
         <div className="flex items-center gap-2">
-          <div
-            className="w-8 h-8 rounded-lg flex items-center justify-center"
-            style={{ background: `${moodConfig.primaryColor}25` }}
-          >
+          <div className="mood-icon-tile w-8 h-8 rounded-[8px] flex items-center justify-center">
             <Quote size={15} style={{ color: moodConfig.textAccent }} />
           </div>
-          <h3 className="font-semibold text-white text-sm">Mood Quote</h3>
+          <h3 className="mood-title font-black text-sm">Mood Quote</h3>
         </div>
-        <span
-          className="px-2 py-0.5 rounded-full text-xs font-medium"
-          style={{ background: `${moodConfig.primaryColor}20`, color: moodConfig.textAccent }}
-        >
+        <span className="mood-chip px-2 py-0.5 rounded-[8px] text-xs font-bold">
           {moodConfig.emoji} {moodConfig.label}
         </span>
       </div>
 
-      {/* Main mood quote */}
       <div className="flex-1 flex flex-col justify-center">
         <AnimatePresence mode="wait">
           <motion.div
@@ -84,48 +73,44 @@ export default function QuoteSystem({ emotion, moodConfig }: QuoteSystemProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.4 }}
-            className={`text-base md:text-lg font-medium leading-relaxed mb-4 ${isRefreshing ? 'opacity-0' : ''}`}
-            style={{ color: 'rgba(255,255,255,0.9)' }}
+            className={`mood-display mood-title text-xl md:text-2xl font-bold leading-relaxed mb-4 ${isRefreshing ? 'opacity-0' : ''}`}
           >
             {quote}
           </motion.div>
         </AnimatePresence>
       </div>
 
-      {/* Action buttons */}
       <div className="flex gap-2 mb-4">
         <button
           onClick={fetchNewQuote}
           disabled={isRefreshing}
-          className="flex-1 flex items-center justify-center gap-2 py-2 rounded-xl text-xs font-semibold text-white/70 hover:text-white border border-white/10 hover:border-white/20 transition-all"
+          className="mood-soft-button flex-1 flex items-center justify-center gap-2 py-2 rounded-[8px] text-xs font-bold disabled:opacity-60"
         >
           <RefreshCw size={13} className={isRefreshing ? 'animate-spin' : ''} />
           New Quote
         </button>
         <button
           onClick={handleCopy}
-          className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-white/70 hover:text-white border border-white/10 hover:border-white/20 transition-all"
+          className="mood-soft-button flex items-center justify-center gap-2 px-3 py-2 rounded-[8px] text-xs font-bold"
+          aria-label="Copy quote"
         >
-          {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
+          {copied ? <Check size={13} className="text-emerald-500" /> : <Copy size={13} />}
         </button>
         <button
           onClick={handleShare}
-          className="flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-white/70 hover:text-white border border-white/10 hover:border-white/20 transition-all"
+          className="mood-soft-button flex items-center justify-center gap-2 px-3 py-2 rounded-[8px] text-xs font-bold"
+          aria-label="Share quote"
         >
           <Share2 size={13} />
         </button>
       </div>
 
-      {/* Daily quote section */}
-      <div
-        className="rounded-xl p-3 border"
-        style={{ borderColor: `${moodConfig.primaryColor}20`, background: `${moodConfig.primaryColor}08` }}
-      >
+      <div className="mood-inset rounded-[8px] p-3">
         <div className="flex items-center gap-1.5 mb-2">
           <Sparkles size={11} style={{ color: moodConfig.textAccent }} />
-          <span className="text-xs font-semibold" style={{ color: moodConfig.textAccent }}>Daily Quote</span>
+          <span className="mood-accent text-xs font-black">Daily Quote</span>
         </div>
-        <p className="text-xs text-white/60 leading-relaxed">{dailyQuote}</p>
+        <p className="mood-muted text-xs leading-relaxed">{dailyQuote}</p>
       </div>
     </div>
   );
