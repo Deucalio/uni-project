@@ -4,6 +4,7 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import type { CSSProperties } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { ArrowLeft, Activity, Sparkles, Zap } from 'lucide-react';
+import Pusher from 'pusher-js';
 import { Emotion } from '@/types';
 import { getMoodConfig } from '@/lib/moodConfig';
 import { useMoodHistory } from '@/hooks/useMoodHistory';
@@ -80,6 +81,24 @@ export default function MainApp({ onBack }: MainAppProps) {
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
   }, [triggerDemo, clearDemo]);
+
+  // Pusher — listen for admin remote overrides
+  useEffect(() => {
+    const key = process.env.NEXT_PUBLIC_PUSHER_KEY;
+    const cluster = process.env.NEXT_PUBLIC_PUSHER_CLUSTER;
+    if (!key || !cluster) return;
+
+    const pusher = new Pusher(key, { cluster });
+    const channel = pusher.subscribe('vibecheck');
+    channel.bind('admin-override', (data: { emotion: Emotion; durationMs: number }) => {
+      if (data?.emotion) triggerDemo(data.emotion, data.durationMs ?? 8000);
+    });
+    return () => {
+      channel.unbind_all();
+      pusher.unsubscribe('vibecheck');
+      pusher.disconnect();
+    };
+  }, [triggerDemo]);
 
   // Record mood to history every 10 seconds (not every detection)
   useEffect(() => {
